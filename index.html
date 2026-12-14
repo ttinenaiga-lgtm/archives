@@ -64,12 +64,12 @@ for(let i=0;i<18;i++){const s=el('span','',i%3===0?'🐾':i%3===1?'♡':'✧');s
 #pdfFrame{border:0;width:100%;flex:1;min-height:0;background:#eee}
 </style>
 <dialog id="pdfPreview" aria-labelledby="pdfTitle">
-<div class="pdfHeader"><span id="pdfTitle">Document Preview</span><a id="pdfExternal" target="_blank" rel="noopener noreferrer" style="color:#843e60;font-size:13px">Open separately</a><button id="pdfClose" type="button" aria-label="Close document">&times;</button></div>
-<iframe id="pdfFrame" title="PDF document preview"></iframe>
+<div class="pdfHeader"><span id="pdfTitle">Document Preview</span><a id="pdfExternal" target="_blank" rel="noopener noreferrer" style="color:#843e60;font-size:13px">Open separately</a><button id="pdfClose" type="button" aria-label="Close preview">&times;</button></div>
+<iframe id="pdfFrame" title="PDF document preview" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </dialog>
 <script>
 (()=>{const modal=document.getElementById('pdfPreview'),frame=document.getElementById('pdfFrame'),close=document.getElementById('pdfClose');let previous,overflow;
-document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||!/^files\/.*\.pdf$/i.test(a.getAttribute('href'))||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();previous=a;overflow=document.body.style.overflow;document.getElementById('pdfTitle').textContent=a.closest('article')?.querySelector('h3')?.textContent||'Document Preview';document.getElementById('pdfExternal').href=a.href;frame.src=a.href;document.body.style.overflow='hidden';modal.showModal();close.focus();});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const isPdf=/^files\/.*\.pdf$/i.test(a.getAttribute('href'));const video=a.href.match(/^https:\/\/youtu\.be\/([A-Za-z0-9_-]{11})(?:[?#].*)?$/);if(!isPdf&&!video)return;e.preventDefault();previous=a;overflow=document.body.style.overflow;document.getElementById('pdfTitle').textContent=a.closest('article')?.querySelector('h3')?.textContent||(video?'Video Preview':'Document Preview');document.getElementById('pdfExternal').href=a.href;frame.title=video?'YouTube video preview':'PDF document preview';frame.src=video?'https://www.youtube.com/embed/'+video[1]:a.href;document.body.style.overflow='hidden';modal.showModal();close.focus();});
 close.addEventListener('click',()=>modal.close());modal.addEventListener('close',()=>{frame.removeAttribute('src');document.body.style.overflow=overflow||'';previous?.focus({preventScroll:true});});
 })();
 </script>
